@@ -6,10 +6,6 @@ const requiredVars = [
   'MONGO_URI',
   'JWT_ACCESS_SECRET',
   'JWT_REFRESH_SECRET',
-  'AWS_REGION',
-  'AWS_ACCESS_KEY_ID',
-  'AWS_SECRET_ACCESS_KEY',
-  'AWS_BUCKET_NAME'
 ];
 
 requiredVars.forEach((name) => {
@@ -35,6 +31,7 @@ const env = {
   },
   aiServiceBaseUrl: process.env.AI_SERVICE_BASE_URL || 'http://localhost:8000',
   aws: {
+    enabled: (process.env.USE_AWS_STORAGE || 'false').toLowerCase() === 'true',
     region: process.env.AWS_REGION,
     accessKeyId: process.env.AWS_ACCESS_KEY_ID,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,

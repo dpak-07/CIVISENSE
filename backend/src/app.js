@@ -44,7 +44,7 @@ app.use(express.urlencoded({ extended: true, limit: '250mb' }));
 app.use(loggingMiddleware);
 app.use(
   '/uploads',
-  express.static(path.resolve(__dirname, '..', 'uploads'), {
+  express.static(path.resolve(__dirname, '..', '..', 'database', 'imgs'), {
     fallthrough: false,
     maxAge: '7d'
   })

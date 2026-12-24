@@ -15,6 +15,6 @@ if (env.aws.endpointUrl) {
   s3ClientConfig.endpoint = env.aws.endpointUrl;
 }
 
-const s3Client = new S3Client(s3ClientConfig);
+const s3Client = env.aws.enabled ? new S3Client(s3ClientConfig) : null;
 
 module.exports = s3Client;

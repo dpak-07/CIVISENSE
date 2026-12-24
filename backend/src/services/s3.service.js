@@ -8,6 +8,22 @@ const s3Client = require('../config/s3');
 const logger = require('../config/logger');
 const ApiError = require('../utils/ApiError');
 
+const localUploadsDirectory = path.resolve(__dirname, '..', '..', '..', 'database', 'imgs');
+
+const ensureLocalDirectory = () => fs.mkdirSync(localUploadsDirectory, { recursive: true });
+
+const uploadStreamToLocal = (stream, key) => new Promise((resolve, reject) => {
+  ensureLocalDirectory();
+  const safeKey = key.split('/').map((part) => part.replace(/[^a-z0-9_.-]/gi, '_')).join(path.sep);
+  const destination = path.join(localUploadsDirectory, safeKey);
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  const output = fs.createWriteStream(destination);
+  stream.on('error', reject);
+  output.on('error', reject);
+  output.on('finish', () => resolve(`/uploads/${key.split('/').map(encodeURIComponent).join('/')}`));
+  stream.pipe(output);
+});
+
 const MIME_EXTENSION_MAP = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
@@ -27,6 +43,9 @@ const buildObjectKey = (prefix, filename, mimetype, seed) => {
 };
 
 const uploadStreamToS3 = async (stream, key, mimetype) => {
+  if (!env.aws.enabled) {
+    return uploadStreamToLocal(stream, key);
+  }
   try {
     logger.debug({
       message: 'Starting S3 upload',
